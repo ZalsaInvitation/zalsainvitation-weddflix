@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wedflix - Undangan Pernikahan Adit & Maya</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        // ========================================
+        // CONFIGURATION: jsDelivr CDN Setup
+        // ========================================
+        const GITHUB_USER = 'ZalsaInvitation';
+        const GITHUB_REPO = 'zalsainvitation-wedflix';
+        const GITHUB_BRANCH = 'main';
+        
+        // Auto-detect localhost untuk development mode
+        const isLocalhost = window.location.hostname === 'localhost' || 
+                           window.location.hostname === '127.0.0.1' || 
+                           window.location.hostname.startsWith('192.168.');
+        
+        // Helper function untuk mendapatkan path gambar
+        function getImagePath(filename) {
+            if (isLocalhost) {
+                // Local development - gunakan file lokal
+                return `images/${filename}`;
+            }
+            // Production - gunakan jsDelivr CDN
+            return `https://cdn.jsdelivr.net/gh/${GITHUB_USER}/${GITHUB_REPO}@${GITHUB_BRANCH}/images/${filename}`;
+        }
+        
+        function getAudioPath(filename) {
+            if (isLocalhost) {
+                // Local development - gunakan file lokal
+                return `audio/${filename}`;
+            }
+            // Production - gunakan jsDelivr CDN
+            return `https://cdn.jsdelivr.net/gh/${GITHUB_USER}/${GITHUB_REPO}@${GITHUB_BRANCH}/audio/${filename}`;
+        }
+
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        netflix: {
+                            red: '#E50914',
+                            darkRed: '#B81D24',
+                            black: '#141414',
+                            dark: '#0f0f0f',
+                            card: '#181818',
+                            gray: '#808080',
+                            lightGray: '#e5e5e5'
+                        }
+                    },
+                    fontFamily: {
+                        bebas: ['"Bebas Neue"', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Mobile Scrollbars */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #141414;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Mobile Horizontal Snap Scroll */
+        .snap-inline {
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+        }
+        .snap-item {
+            scroll-snap-align: start;
+        }
+        /* Netflix Ambient Shadows & Animations */
+        .text-glow {
+            text-shadow: 0 2px 12px rgba(229, 9, 20, 0.7);
+        }
+        .card-shadow {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+        }
+        /* Scroll reveal class defaults */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.92);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-scale.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+        /* Fade in animation for RSVP */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-netflix-black text-white font-sans antialiased selection:bg-netflix-red selection:text-white pb-20 sm:pb-0 overflow-x-hidden">
+
+    <!-- BACKGROUND MUSIC AUDIO -->
+    <audio id="bgm-audio" loop>
+        <source id="bgm-source" src="audio/Bruno Mars - Marry You.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- TOAST NOTIFICATION MOBILE -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-netflix-red text-white px-5 py-3 rounded-full shadow-2xl flex items-center gap-2 transform -translate-y-24 opacity-0 transition-all duration-300 pointer-events-none text-xs font-bold border border-red-400/30">
+        <i class="fa-solid fa-circle-check text-base"></i>
+        <span id="toast-message">Nomor rekening berhasil disalin!</span>
+    </div>
+
+    <!-- 1. COVER AMPLOP DIGITAL OVERLAY (NETFLIX INTRO SCREEN) -->
+    <div id="welcome-modal" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-netflix-black px-4 transition-all duration-700">
+        <!-- Netflix Brand Logo Top -->
+        <div class="absolute top-8 left-1/2 -translate-x-1/2 flex items-center gap-1.5 animate-pulse">
+            <span class="text-netflix-red font-bebas text-4xl sm:text-5xl font-extrabold text-glow tracking-wider">WEDFLIX</span>
+        </div>
+
+        <div class="w-full max-w-sm text-center space-y-6 mt-6">
+            <!-- Foto Mempelai -->
+            <div class="flex items-center justify-center gap-4 -mb-2">
+                <div class="relative group">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-4 border-netflix-red shadow-2xl shadow-netflix-red/50 transform transition duration-300 group-hover:scale-110">
+                        <img src="images/pria close up.webp" class="w-full h-full object-cover object-center" alt="Adit">
+                    </div>
+                    <div class="absolute -bottom-1 -right-1 w-6 h-6 bg-netflix-red rounded-full flex items-center justify-center border-2 border-netflix-black">
+                        <i class="fa-solid fa-heart text-white text-xs"></i>
+                    </div>
+                </div>
+                <div class="text-netflix-red text-xl font-bebas animate-pulse">
+                    <i class="fa-solid fa-heart"></i>
+                </div>
+                <div class="relative group">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-4 border-netflix-red shadow-2xl shadow-netflix-red/50 transform transition duration-300 group-hover:scale-110">
+                        <img src="images/wanita close up.webp" class="w-full h-full object-cover object-center" alt="Maya">
+                    </div>
+                    <div class="absolute -bottom-1 -right-1 w-6 h-6 bg-netflix-red rounded-full flex items-center justify-center border-2 border-netflix-black">
+                        <i class="fa-solid fa-heart text-white text-xs"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Header Text Undangan -->
+            <div class="space-y-1">
+                <span class="text-[11px] uppercase tracking-widest text-netflix-red font-bold">WEDFLIX ORIGINAL INVITATION</span>
+                <h2 class="text-4xl font-bebas tracking-wide text-white">ADIT & MAYA</h2>
+            </div>
+            
+            <!-- Card Penerima Undangan -->
+            <div class="bg-netflix-card border border-neutral-800 rounded-xl p-5 shadow-2xl space-y-3 transform transition hover:scale-105 duration-300">
+                <p class="text-xs text-gray-400">Kepada Yth. Bapak/Ibu/Saudara/i:</p>
+                <div class="py-2.5 px-3 bg-neutral-900/90 border border-neutral-700/60 rounded-lg">
+                    <h3 id="guest-name-display" class="text-lg font-bold text-white tracking-wide truncate">Tamu Undangan</h3>
+                </div>
+                <p class="text-[11px] text-gray-400 leading-relaxed">
+                    Tanpa mengurangi rasa hormat, kami mengundang Anda untuk menyaksikan & merayakan babak baru kisah cinta kami.
+                </p>
+            </div>
+
+            <!-- Tombol Buka Undangan -->
+            <button onclick="openInvitation()" class="w-full bg-netflix-red hover:bg-netflix-darkRed text-white font-bold py-3.5 rounded-md transition transform active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-netflix-red/40 text-xs tracking-wider animate-bounce">
+                <i class="fa-solid fa-play text-xs"></i>
+                <span>BUKA UNDANGAN PERNIKAHAN</span>
+            </button>
+            <p class="text-[11px] text-gray-500"><i class="fa-solid fa-volume-high text-netflix-red mr-1"></i> Klik untuk mengaktifkan Suara & Musik</p>
+        </div>
+    </div>
+
+    <!-- MAIN NAVBAR (DESKTOP & MOBILE HEADER) -->
+    <nav class="fixed top-0 left-0 right-0 z-40 bg-gradient-to-b from-black/95 via-black/70 to-transparent backdrop-blur-xs px-4 sm:px-8 py-3 flex items-center justify-between">
+        <a href="#hero" class="flex items-center gap-1.5">
+            <span class="font-bebas text-3xl sm:text-4xl text-netflix-red tracking-wider font-extrabold text-glow">WEDFLIX</span>
+            <span class="text-[9px] bg-netflix-red/30 text-netflix-red border border-netflix-red/50 px-1.5 py-0.2 rounded font-bold uppercase tracking-wider">Wedding</span>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <div class="hidden md:flex items-center gap-6 text-xs font-semibold text-gray-300">
+            <a href="#hero" class="hover:text-white transition">Beranda</a>
+            <a href="#cast" class="hover:text-white transition">Mempelai</a>
+            <a href="#event" class="hover:text-white transition">Jadwal Acara</a>
+            <a href="#episodes" class="hover:text-white transition">Kisah Cinta</a>
+            <a href="#gallery" class="hover:text-white transition">Galeri Foto</a>
+            <a href="#gift" class="hover:text-white transition">Kado Digital</a>
+            <a href="#rsvp" class="hover:text-white transition">RSVP & Ucapan</a>
+        </div>
+
+        <!-- BGM Toggle Button -->
+        <button id="music-toggle" onclick="toggleAudio()" class="w-9 h-9 rounded-full bg-neutral-900/90 border border-neutral-700 flex items-center justify-center text-white hover:border-netflix-red transition shadow-lg">
+            <i id="music-icon" class="fa-solid fa-volume-xmark text-netflix-red text-sm"></i>
+        </button>
+    </nav>
+
+    <!-- 2. COVER HERO BANNER (PORTRAIT MOBILE-OPTIMIZED) -->
+    <section id="hero" class="relative min-h-[90vh] sm:min-h-screen flex items-end justify-start pb-12 pt-24 px-4 sm:px-12 bg-cover bg-center" style="background-image: url('images/cover.webp'); filter: brightness(2.0) contrast(1.1);">
+        
+        <div class="relative z-10 w-full max-w-2xl space-y-3.5 reveal active" style="filter: brightness(1) contrast(1);">
+            <!-- N Original Badge -->
+            <div class="flex items-center gap-2">
+                <span class="bg-netflix-red text-white text-[10px] font-extrabold px-2 py-0.5 rounded-xs tracking-widest">SPECIAL EVENT</span>
+                <span class="text-xs uppercase tracking-widest text-gray-300 font-semibold">THE WEDDING OF</span>
+            </div>
+
+            <!-- Title Mobile Large -->
+            <h1 class="text-5xl sm:text-7xl font-bebas tracking-wide leading-none text-white drop-shadow-md">
+                ADITYA & MAYA
+            </h1>
+
+            <!-- Badges Metadata -->
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                <span class="text-green-400 font-bold">100% Match for Love</span>
+                <span class="text-gray-300">2026</span>
+                <span class="border border-netflix-red text-netflix-red text-[10px] px-1.5 py-0.2 rounded font-bold">JAKARTA</span>
+                <span class="text-yellow-400"><i class="fa-solid fa-star"></i> 5.0</span>
+                <span class="text-gray-400 font-normal">Romance • Holy Matrimony</span>
+            </div>
+
+            <!-- Tagline / Synopsis -->
+            <p class="text-gray-300 text-xs sm:text-sm leading-relaxed max-w-lg">
+                Dua hati yang dipersatukan dalam ikatan suci pernikahan seumur hidup. Saksikan dan doakan babak baru kisah perjalanan bahagia kami.
+            </p>
+
+            <!-- Action Buttons Mobile -->
+            <div class="flex items-center gap-3 pt-2">
+                <a href="#event" class="flex-1 sm:flex-none bg-white hover:bg-gray-200 text-black font-bold py-2.5 px-5 rounded flex items-center justify-center gap-2 text-xs transition transform active:scale-95 shadow">
+                    <i class="fa-solid fa-calendar-check text-sm"></i>
+                    <span>Jadwal Acara</span>
+                </a>
+                <a href="#rsvp" class="flex-1 sm:flex-none bg-neutral-800/90 hover:bg-neutral-700 text-white font-bold py-2.5 px-5 rounded flex items-center justify-center gap-2 text-xs border border-neutral-600 backdrop-blur transition transform active:scale-95">
+                    <i class="fa-solid fa-pen-to-square text-sm"></i>
+                    <span>RSVP Hadir</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. COUNTDOWN TIMER BANNER -->
+    <section id="countdown" class="bg-gradient-to-r from-neutral-900 via-neutral-900 to-netflix-card border-y border-neutral-800 py-6 px-4 reveal">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-center sm:text-left space-y-1">
+                <span class="text-[10px] bg-netflix-red/20 text-netflix-red border border-netflix-red/30 px-2 py-0.5 rounded uppercase font-bold tracking-widest">HITUNG MUNDUR ACARA</span>
+                <h3 class="text-2xl font-bebas tracking-wide text-white">SABTU, 12 DESEMBER 2026</h3>
+            </div>
+
+            <!-- Timer Boxes -->
+            <div class="flex items-center justify-center gap-2 w-full sm:w-auto text-center">
+                <div class="bg-neutral-950 border border-neutral-800 p-2.5 rounded-lg w-16 sm:w-20 hover:border-netflix-red/50 transition duration-300">
+                    <span id="cd-days" class="block font-bebas text-2xl text-netflix-red font-bold transition-all duration-300">00</span>
+                    <span class="text-[9px] text-gray-400 uppercase font-semibold">Hari</span>
+                </div>
+                <div class="bg-neutral-950 border border-neutral-800 p-2.5 rounded-lg w-16 sm:w-20 hover:border-netflix-red/50 transition duration-300">
+                    <span id="cd-hours" class="block font-bebas text-2xl text-white font-bold transition-all duration-300">00</span>
+                    <span class="text-[9px] text-gray-400 uppercase font-semibold">Jam</span>
+                </div>
+                <div class="bg-neutral-950 border border-neutral-800 p-2.5 rounded-lg w-16 sm:w-20 hover:border-netflix-red/50 transition duration-300">
+                    <span id="cd-minutes" class="block font-bebas text-2xl text-white font-bold transition-all duration-300">00</span>
+                    <span class="text-[9px] text-gray-400 uppercase font-semibold">Menit</span>
+                </div>
+                <div class="bg-neutral-950 border border-neutral-800 p-2.5 rounded-lg w-16 sm:w-20 hover:border-netflix-red/50 transition duration-300">
+                    <span id="cd-seconds" class="block font-bebas text-2xl text-netflix-red font-bold transition-all duration-300">00</span>
+                    <span class="text-[9px] text-gray-400 uppercase font-semibold">Detik</span>
+                </div>
+            </div>
+
+            <!-- Save To Calendar Button -->
+            <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Pernikahan+Adit+%26+Maya&dates=20261212T080000Z/20261212T150000Z&details=Undangan+Pernikahan+Aditya+Pratama+%26+Maya+Kartika&location=Grand+Ballroom+Hotel+Mulia+Jakarta" target="_blank" class="w-full sm:w-auto bg-neutral-800 hover:bg-neutral-700 text-white text-xs px-4 py-2.5 rounded border border-neutral-700 flex items-center justify-center gap-2 transition transform active:scale-95 shadow">
+                <i class="fa-solid fa-calendar-plus text-netflix-red"></i>
+                <span>Simpan ke Kalender</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- 4. MEMPELAI (THE GROOM AND THE BRIDE) -->
+    <section id="cast" class="py-12 px-4 sm:px-12 bg-netflix-black reveal">
+        <div class="max-w-6xl mx-auto space-y-6">
+            <div class="flex items-center gap-2">
+                <div class="w-1 h-5 bg-netflix-red rounded-full"></div>
+                <h2 class="text-xl sm:text-2xl font-bebas tracking-wide text-white">MEMPELAI PRIA & WANITA</h2>
+            </div>
+
+            <!-- Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Groom Card -->
+                <div class="bg-netflix-card border border-neutral-800 rounded-xl overflow-hidden group hover:border-netflix-red/40 transition duration-500 reveal-scale">
+                    <div class="relative h-80 overflow-hidden">
+                        <img src="images/pria.webp" loading="lazy" class="w-full h-full object-cover object-top group-hover:scale-110 transition duration-700" alt="Mempelai Pria">
+                        <div class="absolute inset-0 bg-gradient-to-t from-netflix-card via-transparent to-transparent"></div>
+                        <span class="absolute top-3 left-3 bg-netflix-red text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow">
+                            MEMPELAI PRIA
+                        </span>
+                    </div>
+                    <div class="p-5 -mt-6 relative space-y-2">
+                        <h3 class="text-2xl font-bebas tracking-wide text-white group-hover:text-netflix-red transition">ADITYA PRATAMA, S.Kom</h3>
+                        <p class="text-xs text-netflix-red font-bold">Putra Pertama dari:</p>
+                        <p class="text-xs text-gray-300 leading-relaxed">
+                            Bpk. H. Bambang Setiawan & Ibu Hj. Siti Rahmah
+                        </p>
+                        <div class="pt-3">
+                            <a href="https://instagram.com" target="_blank" class="inline-flex items-center gap-2 text-xs text-gray-300 hover:text-white bg-neutral-900 border border-neutral-700 hover:border-netflix-red px-3.5 py-2 rounded-md transition">
+                                <i class="fa-brands fa-instagram text-netflix-red text-sm"></i> @aditya.pratama
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bride Card -->
+                <div class="bg-netflix-card border border-neutral-800 rounded-xl overflow-hidden group hover:border-netflix-red/40 transition duration-500 reveal-scale">
+                    <div class="relative h-80 overflow-hidden">
+                        <img src="images/wanita.webp" loading="lazy" class="w-full h-full object-cover object-top group-hover:scale-110 transition duration-700" alt="Mempelai Wanita">
+                        <div class="absolute inset-0 bg-gradient-to-t from-netflix-card via-transparent to-transparent"></div>
+                        <span class="absolute top-3 left-3 bg-netflix-red text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow">
+                            MEMPELAI WANITA
+                        </span>
+                    </div>
+                    <div class="p-5 -mt-6 relative space-y-2">
+                        <h3 class="text-2xl font-bebas tracking-wide text-white group-hover:text-netflix-red transition">MAYA KARTIKA, S.Ds</h3>
+                        <p class="text-xs text-netflix-red font-bold">Putri Kedua dari:</p>
+                        <p class="text-xs text-gray-300 leading-relaxed">
+                            Bpk. Dr. Ahmad Wijaya & Ibu Hj. Endang Suhartini
+                        </p>
+                        <div class="pt-3">
+                            <a href="https://instagram.com" target="_blank" class="inline-flex items-center gap-2 text-xs text-gray-300 hover:text-white bg-neutral-900 border border-neutral-700 hover:border-netflix-red px-3.5 py-2 rounded-md transition">
+                                <i class="fa-brands fa-instagram text-netflix-red text-sm"></i> @maya.kartika
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. RANGKAIAN ACARA (EVENT) -->
+    <section id="event" class="py-12 px-4 sm:px-12 bg-netflix-black border-t border-neutral-800/80 reveal">
+        <div class="max-w-6xl mx-auto space-y-6">
+            <div class="flex items-center gap-2">
+                <div class="w-1 h-5 bg-netflix-red rounded-full"></div>
+                <h2 class="text-xl sm:text-2xl font-bebas tracking-wide text-white">RANGKAIAN ACARA (SEASON 1)</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Ep 1: Akad -->
+                <div class="bg-netflix-card border border-neutral-800 rounded-xl p-5 space-y-4 relative overflow-hidden group hover:border-netflix-red/50 transition duration-300 reveal-scale">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-netflix-red tracking-wider">EPISODE 01</span>
+                        <span class="text-[10px] bg-neutral-800 text-gray-300 px-2.5 py-0.5 rounded font-semibold">Sacred Vows</span>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bebas text-white tracking-wide">AKAD NIKAH</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed mt-1">
+                            Momen ijab kabul sakral penyatuan dua insan dan janji suci di hadapan Tuhan Yang Maha Esa.
+                        </p>
+                    </div>
+                    <div class="space-y-2 text-xs text-gray-300 border-t border-neutral-800/80 pt-3">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-regular fa-clock text-netflix-red w-4"></i>
+                            <span>Pukul 08.00 WIB - 10.00 WIB</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-regular fa-calendar text-netflix-red w-4"></i>
+                            <span>Sabtu, 12 Desember 2026</span>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-location-dot text-netflix-red w-4 mt-0.5"></i>
+                            <span>Grand Ballroom Hotel Mulia, Senayan, Jakarta Pusat</span>
+                        </div>
+                    </div>
+                    <div class="pt-2">
+                        <a href="https://maps.google.com" target="_blank" class="w-full bg-netflix-red hover:bg-netflix-darkRed text-white text-xs font-bold py-2.5 rounded flex items-center justify-center gap-2 transition active:scale-95 shadow">
+                            <i class="fa-solid fa-map-location-dot"></i> Petunjuk Google Maps
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Ep 2: Resepsi -->
+                <div class="bg-netflix-card border border-neutral-800 rounded-xl p-5 space-y-4 relative overflow-hidden group hover:border-netflix-red/50 transition duration-300 reveal-scale">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-netflix-red tracking-wider">EPISODE 02</span>
+                        <span class="text-[10px] bg-neutral-800 text-gray-300 px-2.5 py-0.5 rounded font-semibold">Grand Celebration</span>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bebas text-white tracking-wide">RESEPSI PERNIKAHAN</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed mt-1">
+                            Acara ramah tamah, santap malam, dan perayaan rasa syukur kebahagiaan bersama keluarga & sahabat.
+                        </p>
+                    </div>
+                    <div class="space-y-2 text-xs text-gray-300 border-t border-neutral-800/80 pt-3">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-regular fa-clock text-netflix-red w-4"></i>
+                            <span>Pukul 11.00 WIB - 15.00 WIB</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-regular fa-calendar text-netflix-red w-4"></i>
+                            <span>Sabtu, 12 Desember 2026</span>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-location-dot text-netflix-red w-4 mt-0.5"></i>
+                            <span>Grand Ballroom Hotel Mulia, Senayan, Jakarta Pusat</span>
+                        </div>
+                    </div>
+                    <div class="pt-2">
+                        <a href="https://maps.google.com" target="_blank" class="w-full bg-netflix-red hover:bg-netflix-darkRed text-white text-xs font-bold py-2.5 rounded flex items-center justify-center gap-2 transition active:scale-95 shadow">
+                            <i class="fa-solid fa-map-location-dot"></i> Petunjuk Google Maps
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. KISAH CINTA (LOVE STORY) -->
+    <section id="episodes" class="py-12 px-4 sm:px-12 bg-netflix-black border-t border-neutral-800/80 reveal">
+        <div class="max-w-6xl mx-auto space-y-6">
+            <div class="flex items-center gap-2">
+                <div class="w-1 h-5 bg-netflix-red rounded-full"></div>
+                <h2 class="text-xl sm:text-2xl font-bebas tracking-wide text-white">KISAH CINTA KAMI (TIMELINE)</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-netflix-card border border-neutral-800 hover:border-netflix-red/40 rounded-xl p-4 space-y-2.5 transition duration-300 reveal-scale">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] text-netflix-red font-bold tracking-widest">CHAPTER 1</span>
+                        <span class="text-[10px] bg-neutral-900 text-gray-400 px-2 py-0.5 rounded">2021</span>
+                    </div>
+                    <h4 class="text-base font-bold text-white">Awal Pertemuan</h4>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        Tak sengaja bertemu dalam satu proyek pekerjaan studio kreatif. Berawal dari diskusi pekerjaan, tumbuh benih komunikasi yang hangat.
+                    </p>
+                </div>
+
+                <div class="bg-netflix-card border border-neutral-800 hover:border-netflix-red/40 rounded-xl p-4 space-y-2.5 transition duration-300 reveal-scale">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] text-netflix-red font-bold tracking-widest">CHAPTER 2</span>
+                        <span class="text-[10px] bg-neutral-900 text-gray-400 px-2 py-0.5 rounded">2024</span>
+                    </div>
+                    <h4 class="text-base font-bold text-white">Satu Komitmen</h4>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        Setelah bertahun-tahun saling mengenal dan tumbuh bersama, kami sepakat mengikat komitmen serius menuju jenjang pernikahan.
+                    </p>
+                </div>
+
+                <div class="bg-netflix-card border border-neutral-800 hover:border-netflix-red/40 rounded-xl p-4 space-y-2.5 transition duration-300 reveal-scale">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] text-netflix-red font-bold tracking-widest">CHAPTER 3</span>
+                        <span class="text-[10px] bg-neutral-900 text-gray-400 px-2 py-0.5 rounded">2026</span>
+                    </div>
+                    <h4 class="text-base font-bold text-white">Hari H Pelaminan</h4>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        Restu kedua orang tua dan keluarga besar menghantarkan kami pada hari suci pernikahan untuk mengarungi hidup bersama seumur hidup.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. GALERI FOTO 10 FOTO DENGAN FILTER & ANIMASI (BEHIND THE SCENES) -->
+    <section id="gallery" class="py-12 px-4 sm:px-12 bg-netflix-black border-t border-neutral-800/80 reveal">
+        <div class="max-w-6xl mx-auto space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-1 h-5 bg-netflix-red rounded-full"></div>
+                    <h2 class="text-xl sm:text-2xl font-bebas tracking-wide text-white">GALERI FOTO PREWEDDING (10 PHOTOS)</h2>
+                </div>
+                
+                <!-- Filter Category Buttons -->
+                <div id="gallery-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 text-xs">
+                    <button onclick="filterGallery('all')" class="gallery-filter-btn active bg-netflix-red text-white px-3 py-1.5 rounded-full font-semibold transition whitespace-nowrap">Semua (10)</button>
+                    <button onclick="filterGallery('prewed')" class="gallery-filter-btn bg-neutral-900 border border-neutral-700 text-gray-300 hover:text-white px-3 py-1.5 rounded-full transition whitespace-nowrap">Prewedding</button>
+                    <button onclick="filterGallery('akad')" class="gallery-filter-btn bg-neutral-900 border border-neutral-700 text-gray-300 hover:text-white px-3 py-1.5 rounded-full transition whitespace-nowrap">Akad</button>
+                    <button onclick="filterGallery('moment')" class="gallery-filter-btn bg-neutral-900 border border-neutral-700 text-gray-300 hover:text-white px-3 py-1.5 rounded-full transition whitespace-nowrap">Moments</button>
+                </div>
+            </div>
+
+            <!-- Grid Photos (10 Photos Total) -->
+            <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <!-- Javascript will inject 10 photos dynamically with category tags and smooth animations -->
+            </div>
+        </div>
+    </section>
+
+    <!-- LIGHTBOX MODAL WITH SLIDE & INTERACTIVE CONTROLS -->
+    <div id="lightbox" class="fixed inset-0 z-50 bg-black/95 hidden flex flex-col justify-between p-4 transition-all duration-300">
+        <div class="flex items-center justify-between text-white border-b border-neutral-800 pb-3">
+            <div class="flex items-center gap-2">
+                <span class="text-netflix-red font-bebas text-2xl font-bold">WEDFLIX 4K</span>
+                <span id="lightbox-counter" class="text-xs bg-neutral-800 text-gray-300 px-2 py-0.5 rounded font-mono">1 / 10</span>
+            </div>
+            <button onclick="closeLightbox()" class="text-2xl text-gray-400 hover:text-white px-2 transition"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="flex-1 flex items-center justify-center my-auto relative overflow-hidden py-4">
+            <button onclick="changeLightboxImg(-1)" class="absolute left-2 z-10 bg-neutral-900/80 border border-neutral-700 text-white p-3 rounded-full text-sm hover:bg-netflix-red transition transform active:scale-90"><i class="fa-solid fa-chevron-left"></i></button>
+            <div class="relative max-h-[70vh] max-w-full flex flex-col items-center">
+                <img id="lightbox-img" src="" class="max-h-[65vh] max-w-full rounded border border-neutral-800 object-contain transition-all duration-300 transform scale-100">
+                <p id="lightbox-caption" class="text-center text-xs text-gray-300 font-semibold mt-3 bg-neutral-900/80 px-4 py-1.5 rounded-full border border-neutral-800">Caption Foto</p>
+            </div>
+            <button onclick="changeLightboxImg(1)" class="absolute right-2 z-10 bg-neutral-900/80 border border-neutral-700 text-white p-3 rounded-full text-sm hover:bg-netflix-red transition transform active:scale-90"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <div class="text-center text-[11px] text-gray-400 border-t border-neutral-800 pt-2">
+            Wedflix Gallery Viewer • Gunakan tombol panah untuk berpindah foto
+        </div>
+    </div>
+
+    <!-- 8. GIFT (KADO DIGITAL & ANGPAO) -->
+    <section id="gift" class="py-12 px-4 sm:px-12 bg-netflix-black border-t border-neutral-800/80 reveal">
+        <div class="max-w-4xl mx-auto text-center space-y-6">
+            <div class="inline-flex items-center gap-2">
+                <i class="fa-solid fa-gift text-netflix-red text-2xl"></i>
+                <h2 class="text-2xl sm:text-3xl font-bebas tracking-wide">WEDFLIX ANGPAO DIGITAL</h2>
+            </div>
+            <p class="text-xs text-gray-400 max-w-md mx-auto leading-relaxed">
+                Doa restu Anda merupakan kado terindah bagi kami. Namun jika Anda ingin memberikan hadiah/angpao digital:
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+                <!-- BCA Card -->
+                <div class="bg-netflix-card border border-neutral-800 hover:border-blue-500/50 rounded-xl p-5 space-y-3 transition duration-300 reveal-scale">
+                    <div class="flex justify-between items-center font-bold text-blue-500 text-base">
+                        <span>BANK BCA</span>
+                        <i class="fa-solid fa-credit-card text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-gray-400">Nomor Rekening Mempelai Pria:</p>
+                        <p id="rek-bca" class="text-xl font-mono font-bold text-white tracking-wider">1234 5678 90</p>
+                        <p class="text-xs text-gray-300">a.n. ADITYA PRATAMA</p>
+                    </div>
+                    <button onclick="copyText('rek-bca', 'Rekening BCA')" class="w-full bg-neutral-900 hover:bg-neutral-800 text-white text-xs py-2.5 rounded border border-neutral-700 flex items-center justify-center gap-2 transition active:scale-95">
+                        <i class="fa-regular fa-copy text-netflix-red"></i> Salin Nomor Rekening
+                    </button>
+                </div>
+
+                <!-- Mandiri Card -->
+                <div class="bg-netflix-card border border-neutral-800 hover:border-yellow-500/50 rounded-xl p-5 space-y-3 transition duration-300 reveal-scale">
+                    <div class="flex justify-between items-center font-bold text-yellow-500 text-base">
+                        <span>BANK MANDIRI</span>
+                        <i class="fa-solid fa-credit-card text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-gray-400">Nomor Rekening Mempelai Wanita:</p>
+                        <p id="rek-mandiri" class="text-xl font-mono font-bold text-white tracking-wider">0987 6543 21</p>
+                        <p class="text-xs text-gray-300">a.n. MAYA KARTIKA</p>
+                    </div>
+                    <button onclick="copyText('rek-mandiri', 'Rekening Mandiri')" class="w-full bg-neutral-900 hover:bg-neutral-800 text-white text-xs py-2.5 rounded border border-neutral-700 flex items-center justify-center gap-2 transition active:scale-95">
+                        <i class="fa-regular fa-copy text-netflix-red"></i> Salin Nomor Rekening
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. RSVP & UCAPAN (BUKU TAMU) -->
+    <section id="rsvp" class="py-12 px-4 sm:px-12 bg-netflix-black border-t border-neutral-800/80 reveal">
+        <div class="max-w-4xl mx-auto space-y-6">
+            <div class="flex items-center gap-2">
+                <div class="w-1 h-5 bg-netflix-red rounded-full"></div>
+                <h2 class="text-xl sm:text-2xl font-bebas tracking-wide text-white">RSVP & UCAPAN DOA RESTU</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Form RSVP -->
+                <form id="rsvp-form" onsubmit="handleRSVP(event)" class="bg-netflix-card border border-neutral-800 rounded-xl p-5 space-y-4 shadow-lg reveal-scale">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">Nama Lengkap</label>
+                        <input type="text" id="rsvp-name" required placeholder="Tulis nama Anda" class="w-full bg-neutral-900 border border-neutral-700 rounded p-2.5 text-xs text-white focus:outline-none focus:border-netflix-red">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">Konfirmasi Kehadiran</label>
+                        <select id="rsvp-status" class="w-full bg-neutral-900 border border-neutral-700 rounded p-2.5 text-xs text-white focus:outline-none focus:border-netflix-red">
+                            <option value="Hadir">Hadir</option>
+                            <option value="Tidak Hadir">Tidak Hadir</option>
+                            <option value="Ragu-ragu">Ragu-ragu</option>
+                        </select>
+                    </div>
+                    <div id="guest-count-wrapper">
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">Jumlah Tamu yang Hadir</label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="changeGuestCount(-1)" class="w-10 h-10 bg-neutral-900 border border-neutral-700 rounded text-white hover:bg-neutral-800 hover:border-netflix-red transition active:scale-95">
+                                <i class="fa-solid fa-minus text-xs"></i>
+                            </button>
+                            <input type="number" id="rsvp-guest-count" value="1" min="1" max="10" class="flex-1 text-center bg-neutral-900 border border-neutral-700 rounded p-2.5 text-sm text-white font-bold focus:outline-none focus:border-netflix-red">
+                            <button type="button" onclick="changeGuestCount(1)" class="w-10 h-10 bg-neutral-900 border border-neutral-700 rounded text-white hover:bg-neutral-800 hover:border-netflix-red transition active:scale-95">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-gray-500 mt-1">
+                            <i class="fa-solid fa-info-circle text-netflix-red"></i> Termasuk Anda dalam hitungan tamu
+                        </p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 mb-1">Pesan & Doa Restu</label>
+                        <textarea id="rsvp-msg" rows="3" required placeholder="Tuliskan ucapan selamat..." class="w-full bg-neutral-900 border border-neutral-700 rounded p-2.5 text-xs text-white focus:outline-none focus:border-netflix-red"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-netflix-red hover:bg-netflix-darkRed text-white font-bold py-3 text-xs rounded transition transform active:scale-95 shadow-md">
+                        Kirim Konfirmasi & Doa Restu
+                    </button>
+                </form>
+
+                <!-- Guestbook List Box -->
+                <div class="bg-netflix-card border border-neutral-800 rounded-xl p-5 flex flex-col h-84 reveal-scale">
+                    <div class="flex items-center justify-between pb-3 border-b border-neutral-800">
+                        <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                            <i class="fa-solid fa-comments text-netflix-red"></i> Doa & Ucapan Tamu
+                        </span>
+                        <span id="reviews-count" class="text-[10px] bg-neutral-800 text-gray-400 px-2.5 py-0.5 rounded font-semibold">0 Ulasan</span>
+                    </div>
+                    <div id="reviews-list" class="flex-1 overflow-y-auto space-y-3 pt-3 pr-1">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. FOOTER PROMOSI -->
+    <footer class="bg-black border-t border-neutral-900 py-10 px-4 text-center text-gray-500 text-xs space-y-3">
+        <div class="flex justify-center items-center gap-1.5 font-bebas text-2xl text-netflix-red font-bold">
+            <span>WEDFLIX</span>
+        </div>
+        <p>Dengan Rahmat & Karunia Tuhan Yang Maha Esa • Pernikahan Adit & Maya</p>
+        <p class="text-gray-600 text-[11px]">© 2026 Aditya & Maya Digital Wedding Invitation. Created with Love.</p>
+    </footer>
+
+    <!-- 11. MOBILE BOTTOM NAVIGATION BAR (NETFLIX MOBILE APP STYLE) -->
+    <div class="fixed bottom-0 inset-x-0 z-40 bg-netflix-dark/95 border-t border-neutral-800/90 backdrop-blur-md px-3 py-2.5 flex items-center justify-around text-[10px] text-gray-400 sm:hidden">
+        <a href="#hero" class="flex flex-col items-center gap-1 hover:text-netflix-red">
+            <i class="fa-solid fa-house text-sm"></i>
+            <span>Beranda</span>
+        </a>
+        <a href="#cast" class="flex flex-col items-center gap-1 hover:text-netflix-red">
+            <i class="fa-solid fa-users text-sm"></i>
+            <span>Mempelai</span>
+        </a>
+        <a href="#event" class="flex flex-col items-center gap-1 hover:text-netflix-red">
+            <i class="fa-solid fa-calendar-days text-sm"></i>
+            <span>Jadwal</span>
+        </a>
+        <a href="#gallery" class="flex flex-col items-center gap-1 hover:text-netflix-red">
+            <i class="fa-solid fa-images text-sm"></i>
+            <span>Galeri</span>
+        </a>
+        <a href="#rsvp" class="flex flex-col items-center gap-1 hover:text-netflix-red">
+            <i class="fa-solid fa-pen-to-square text-sm"></i>
+            <span>RSVP</span>
+        </a>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script type="module">
+        // ========================================
+        // FIREBASE INTEGRATION
+        // ========================================
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, push, onValue, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyA4RDTcFN0XvMCobupM15NVXIAjEZ5wnzk",
+            authDomain: "zalsainvitation-wedflix.firebaseapp.com",
+            databaseURL: "https://zalsainvitation-wedflix-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "zalsainvitation-wedflix",
+            storageBucket: "zalsainvitation-wedflix.firebasestorage.app",
+            messagingSenderId: "146322783663",
+            appId: "1:146322783663:web:bf9f156902389a5ffdc35a"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+        const rsvpRef = ref(database, 'rsvp');
+
+        // ========================================
+        // CONFIGURATION & GLOBALS
+        // ========================================
+        // ========================================
+        // CONFIGURATION & GLOBALS
+        // ========================================
+        // Gallery Array (10 Photos) - Using images from jsDelivr CDN
+        const galleryData = [
+            { id: 1, title: "The Royal Beginning", cat: "prewed", img: getImagePath("cover.webp") },
+            { id: 2, title: "Sweet Couple", cat: "prewed", img: getImagePath("pria.webp") },
+            { id: 3, title: "Beautiful Bride", cat: "moment", img: getImagePath("wanita.webp") },
+            { id: 4, title: "Love Story Chapter 2", cat: "prewed", img: getImagePath("2.webp") },
+            { id: 5, title: "Warm Embraces", cat: "moment", img: getImagePath("3.webp") },
+            { id: 6, title: "Sweet Harmony", cat: "prewed", img: getImagePath("4.webp") },
+            { id: 7, title: "Special Moments", cat: "akad", img: getImagePath("5.webp") },
+            { id: 8, title: "Twilight Romance", cat: "prewed", img: getImagePath("7.webp") },
+            { id: 9, title: "Laughter Together", cat: "moment", img: getImagePath("8.webp") },
+            { id: 10, title: "Countdown to Forever", cat: "akad", img: getImagePath("countdown.webp") }
+        ];
+
+        let activeFilter = 'all';
+        let filteredImages = [...galleryData];
+        let currentImgIdx = 0;
+
+        // Render Gallery with animation
+        function renderGallery() {
+            const grid = document.getElementById('gallery-grid');
+            grid.innerHTML = '';
+
+            filteredImages = activeFilter === 'all' 
+                ? galleryData 
+                : galleryData.filter(item => item.cat === activeFilter);
+
+            filteredImages.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = "relative rounded-lg overflow-hidden aspect-[3/4] bg-neutral-900 border border-neutral-800 cursor-pointer group transform transition duration-500 hover:scale-105 hover:border-netflix-red/50 hover:shadow-xl reveal-scale active";
+                card.style.transitionDelay = `${index * 50}ms`;
+                card.onclick = () => openLightbox(index);
+
+                card.innerHTML = `
+                    <img src="${item.img}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" alt="${item.title}">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent flex flex-col justify-between p-2.5 opacity-90 group-hover:opacity-100 transition">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[9px] bg-netflix-red text-white font-extrabold px-1.5 py-0.5 rounded shadow">WEDFLIX 4K</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-bold text-white block group-hover:text-netflix-red transition">${item.title}</span>
+                            <span class="text-[9px] text-gray-400 uppercase tracking-wider">${item.cat}</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterGallery(cat) {
+            activeFilter = cat;
+            document.querySelectorAll('.gallery-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-netflix-red', 'text-white');
+                btn.classList.add('bg-neutral-900', 'text-gray-300');
+            });
+            event.currentTarget.classList.remove('bg-neutral-900', 'text-gray-300');
+            event.currentTarget.classList.add('bg-netflix-red', 'text-white');
+            renderGallery();
+        }
+
+        function openLightbox(idx) {
+            currentImgIdx = idx;
+            updateLightbox();
+            document.getElementById('lightbox').classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.add('hidden');
+        }
+
+        function changeLightboxImg(dir) {
+            currentImgIdx = (currentImgIdx + dir + filteredImages.length) % filteredImages.length;
+            updateLightbox();
+        }
+
+        function updateLightbox() {
+            const item = filteredImages[currentImgIdx];
+            const img = document.getElementById('lightbox-img');
+            img.style.opacity = '0';
+            img.style.transform = 'scale(0.95)';
+            
+            setTimeout(() => {
+                img.src = item.img;
+                document.getElementById('lightbox-caption').innerText = `${item.title} • ${item.cat.toUpperCase()}`;
+                document.getElementById('lightbox-counter').innerText = `${currentImgIdx + 1} / ${filteredImages.length}`;
+                img.style.opacity = '1';
+                img.style.transform = 'scale(1)';
+            }, 150);
+        }
+
+        // Intersection Observer for Scroll Animations
+        function initScrollAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal, .reveal-scale').forEach(el => observer.observe(el));
+        }
+
+        // ========================================
+        // MAKE FUNCTIONS GLOBALLY ACCESSIBLE
+        // ========================================
+        // Assign functions to window object so they can be called from onclick attributes
+        window.openInvitation = openInvitation;
+        window.toggleAudio = toggleAudio;
+        window.filterGallery = filterGallery;
+        window.openLightbox = openLightbox;
+        window.closeLightbox = closeLightbox;
+        window.changeLightboxImg = changeLightboxImg;
+        window.copyText = copyText;
+        window.handleRSVP = handleRSVP;
+        window.changeGuestCount = changeGuestCount;
+        window.handleStatusChange = handleStatusChange;
+
+        // Change guest count with +/- buttons
+        function changeGuestCount(delta) {
+            const input = document.getElementById('rsvp-guest-count');
+            let value = parseInt(input.value) || 1;
+            value = Math.max(1, Math.min(10, value + delta));
+            input.value = value;
+        }
+
+        // Show/hide guest count based on status
+        function handleStatusChange() {
+            const status = document.getElementById('rsvp-status').value;
+            const guestCountWrapper = document.getElementById('guest-count-wrapper');
+            
+            if (status === 'Tidak Hadir') {
+                guestCountWrapper.style.display = 'none';
+            } else {
+                guestCountWrapper.style.display = 'block';
+            }
+        }
+
+        // Guest Name Query Param Parsing & Initial setup
+        window.addEventListener('DOMContentLoaded', () => {
+            // Update dynamic image sources for non-lazy loaded images
+            document.querySelectorAll('img[src^="images/"]').forEach(img => {
+                const filename = img.src.split('/').pop();
+                img.src = getImagePath(filename);
+            });
+            
+            // Update hero background
+            const heroSection = document.getElementById('hero');
+            if (heroSection) {
+                const coverUrl = getImagePath('cover.webp');
+                heroSection.style.backgroundImage = `linear-gradient(to top, #141414 15%, rgba(20,20,20,0.5) 60%, rgba(20,20,20,0.8) 100%), url('${coverUrl}')`;
+            }
+            
+            // Setup status change listener
+            const statusSelect = document.getElementById('rsvp-status');
+            if (statusSelect) {
+                statusSelect.addEventListener('change', handleStatusChange);
+                // Initial check
+                handleStatusChange();
+            }
+            
+            const params = new URLSearchParams(window.location.search);
+            const name = params.get('to') || params.get('nama') || params.get('u') || 'Tamu Undangan';
+            document.getElementById('guest-name-display').innerText = name;
+            document.getElementById('rsvp-name').value = name !== 'Tamu Undangan' ? name : '';
+            renderReviews();
+            renderGallery();
+            initScrollAnimations();
+        });
+
+        // Web Audio & Background Music
+        let bgmAudio = null;
+        let isAudioPlaying = false;
+
+        function initAudio() {
+            bgmAudio = document.getElementById('bgm-audio');
+            const bgmSource = document.getElementById('bgm-source');
+            // Update source jika menggunakan jsDelivr
+            bgmSource.src = getAudioPath('Bruno Mars - Marry You.mp3');
+            bgmAudio.load();
+            bgmAudio.volume = 0.3; // Set volume 30%
+        }
+
+        function startAmbient() {
+            try {
+                if (!bgmAudio) initAudio();
+                bgmAudio.play()
+                    .then(() => {
+                        isAudioPlaying = true;
+                        updateAudioIcon();
+                    })
+                    .catch(e => console.log('Audio play failed:', e));
+            } catch(e) {
+                console.log('Audio error:', e);
+            }
+        }
+
+        function toggleAudio() {
+            if (!bgmAudio) initAudio();
+            
+            if (!isAudioPlaying) {
+                startAmbient();
+            } else {
+                bgmAudio.pause();
+                isAudioPlaying = false;
+                updateAudioIcon();
+            }
+        }
+
+        function updateAudioIcon() {
+            const icon = document.getElementById('music-icon');
+            if (isAudioPlaying) {
+                icon.className = 'fa-solid fa-volume-high text-green-400 animate-pulse text-sm';
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-netflix-red text-sm';
+            }
+        }
+
+        // UNLOCK INVITATION COVER OVERLAY
+        function openInvitation() {
+            startAmbient();
+            const modal = document.getElementById('welcome-modal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 700);
+        }
+
+        // Countdown Timer
+        const eventDate = new Date("December 12, 2026 08:00:00").getTime();
+        setInterval(() => {
+            const now = new Date().getTime();
+            const dist = eventDate - now;
+            if (dist > 0) {
+                document.getElementById('cd-days').innerText = String(Math.floor(dist / (1000 * 60 * 60 * 24))).padStart(2, '0');
+                document.getElementById('cd-hours').innerText = String(Math.floor((dist % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+                document.getElementById('cd-minutes').innerText = String(Math.floor((dist % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+                document.getElementById('cd-seconds').innerText = String(Math.floor((dist % (1000 * 60)) / 1000)).padStart(2, '0');
+            }
+        }, 1000);
+
+        // Copy Clipboard & Toast Notification
+        function copyText(id, label) {
+            const text = document.getElementById(id).innerText;
+            const input = document.createElement("textarea");
+            input.value = text;
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand("copy");
+            document.body.removeChild(input);
+
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = `${label} disalin!`;
+            toast.classList.remove('opacity-0', '-translate-y-24');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-24');
+            }, 2500);
+        }
+
+        // ========================================
+        // RSVP & FIREBASE REALTIME DATABASE
+        // ========================================
+        
+        // Initial demo data (optional, bisa dihapus)
+        const initialData = [
+            { name: "Budi Santoso", status: "Hadir", guestCount: 1, message: "Selamat untuk Adit & Maya! Semoga sakinah mawaddah warahmah sekeluarga.", timestamp: Date.now() },
+            { name: "Siti Sarah", status: "Hadir", guestCount: 2, message: "Happy wedding yaa! Lancar sampai hari H!", timestamp: Date.now() }
+        ];
+        
+        // Render reviews from Firebase
+        function renderReviews() {
+            const rsvpQuery = query(rsvpRef, orderByChild('timestamp'), limitToLast(50));
+            
+            onValue(rsvpQuery, (snapshot) => {
+                const list = document.getElementById('reviews-list');
+                list.innerHTML = '';
+                
+                const reviews = [];
+                snapshot.forEach((childSnapshot) => {
+                    reviews.push(childSnapshot.val());
+                });
+                
+                // Reverse to show newest first
+                reviews.reverse();
+                
+                // Update count
+                document.getElementById('reviews-count').innerText = `${reviews.length} Ucapan`;
+                
+                // Render each review
+                reviews.forEach(item => {
+                    const badgeClass = item.status === 'Hadir' ? 'text-green-400 border-green-500/40 bg-green-500/10' : 
+                                      item.status === 'Tidak Hadir' ? 'text-red-400 border-red-500/40 bg-red-500/10' :
+                                      'text-yellow-400 border-yellow-500/40 bg-yellow-500/10';
+                    
+                    // Guest count info (only show if Hadir and guestCount > 0)
+                    const guestInfo = (item.status === 'Hadir' && item.guestCount > 0) 
+                        ? `<span class="text-[9px] text-gray-400 ml-1">• ${item.guestCount} orang</span>` 
+                        : '';
+                    
+                    const el = document.createElement('div');
+                    el.className = 'bg-neutral-900 border border-neutral-800 p-3 rounded-lg space-y-1.5 text-xs transition duration-300 hover:border-neutral-700 animate-fadeIn';
+                    el.innerHTML = `
+                        <div class="flex justify-between items-center font-bold">
+                            <span class="text-white">${escapeHtml(item.name)}</span>
+                            <div class="flex items-center gap-1">
+                                <span class="text-[9px] px-2 py-0.5 rounded border ${badgeClass}">${item.status}</span>
+                            </div>
+                        </div>
+                        ${guestInfo ? `<div class="text-[10px] text-gray-400"><i class="fa-solid fa-users text-netflix-red mr-1"></i>Jumlah tamu: ${item.guestCount} orang</div>` : ''}
+                        <p class="text-gray-300 leading-relaxed text-[11px]">${escapeHtml(item.message || item.msg || '')}</p>
+                    `;
+                    list.appendChild(el);
+                });
+                
+                // Show empty state if no data
+                if (reviews.length === 0) {
+                    list.innerHTML = '<p class="text-gray-500 text-xs text-center py-4">Belum ada ucapan. Jadilah yang pertama! 💌</p>';
+                }
+            }, (error) => {
+                console.error('Firebase read error:', error);
+                // Fallback to localStorage if Firebase fails
+                renderReviewsFromLocalStorage();
+            });
+        }
+
+        // Fallback: Render from localStorage
+        function renderReviewsFromLocalStorage() {
+            const stored = localStorage.getItem('wedflix_reviews_v2');
+            const reviews = stored ? JSON.parse(stored) : initialData;
+            
+            const list = document.getElementById('reviews-list');
+            document.getElementById('reviews-count').innerText = `${reviews.length} Ucapan`;
+            list.innerHTML = '';
+
+            reviews.forEach(item => {
+                const badgeClass = item.status === 'Hadir' ? 'text-green-400 border-green-500/40 bg-green-500/10' : 
+                                  item.status === 'Tidak Hadir' ? 'text-red-400 border-red-500/40 bg-red-500/10' :
+                                  'text-yellow-400 border-yellow-500/40 bg-yellow-500/10';
+                
+                // Guest count info
+                const guestInfo = (item.status === 'Hadir' && item.guestCount > 0) 
+                    ? `<div class="text-[10px] text-gray-400"><i class="fa-solid fa-users text-netflix-red mr-1"></i>Jumlah tamu: ${item.guestCount} orang</div>` 
+                    : '';
+                
+                const el = document.createElement('div');
+                el.className = 'bg-neutral-900 border border-neutral-800 p-3 rounded-lg space-y-1.5 text-xs transition duration-300 hover:border-neutral-700';
+                el.innerHTML = `
+                    <div class="flex justify-between items-center font-bold">
+                        <span class="text-white">${escapeHtml(item.name)}</span>
+                        <span class="text-[9px] px-2 py-0.5 rounded border ${badgeClass}">${item.status}</span>
+                    </div>
+                    ${guestInfo}
+                    <p class="text-gray-300 leading-relaxed text-[11px]">${escapeHtml(item.message || item.msg || '')}</p>
+                `;
+                list.appendChild(el);
+            });
+        }
+
+        // Handle RSVP Form Submit
+        async function handleRSVP(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('rsvp-name').value.trim();
+            const status = document.getElementById('rsvp-status').value;
+            const message = document.getElementById('rsvp-msg').value.trim();
+            
+            // Get guest count with proper validation
+            let guestCount = 1; // Default
+            if (status === 'Tidak Hadir') {
+                guestCount = 0;
+            } else {
+                const guestCountInput = document.getElementById('rsvp-guest-count');
+                if (guestCountInput && guestCountInput.value) {
+                    const parsed = parseInt(guestCountInput.value);
+                    if (!isNaN(parsed) && parsed >= 1 && parsed <= 10) {
+                        guestCount = parsed;
+                    }
+                }
+            }
+            
+            // Debug log
+            console.log('RSVP Data:', { name, status, guestCount, message });
+            
+            if (!name || !message) {
+                showToast('❌ Mohon isi nama dan pesan!');
+                return;
+            }
+
+            // Disable submit button
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim...';
+
+            try {
+                // Push to Firebase
+                const newRsvpRef = await push(rsvpRef, {
+                    name: name,
+                    status: status,
+                    guestCount: guestCount,
+                    message: message,
+                    timestamp: Date.now()
+                });
+                
+                console.log('Firebase write success:', newRsvpRef.key);
+
+                // Also save to localStorage as backup
+                const stored = localStorage.getItem('wedflix_reviews_v2');
+                const reviews = stored ? JSON.parse(stored) : [];
+                reviews.unshift({ name, status, guestCount, message, timestamp: Date.now() });
+                localStorage.setItem('wedflix_reviews_v2', JSON.stringify(reviews));
+
+                // Reset form
+                document.getElementById('rsvp-form').reset();
+                const guestCountInput = document.getElementById('rsvp-guest-count');
+                if (guestCountInput) {
+                    guestCountInput.value = 1;
+                }
+                
+                // Show success message
+                showToast('✅ Konfirmasi & Ucapan berhasil dikirim!');
+                
+                // Scroll to reviews
+                setTimeout(() => {
+                    document.getElementById('reviews-list').scrollTop = 0;
+                }, 500);
+
+            } catch (error) {
+                console.error('Firebase write error:', error);
+                console.error('Error details:', error.message, error.code);
+                showToast('❌ Gagal mengirim: ' + error.message);
+            } finally {
+                // Re-enable submit button
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+
+        // Helper: Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Helper: Show toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = message;
+            toast.classList.remove('opacity-0', '-translate-y-24');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-24');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

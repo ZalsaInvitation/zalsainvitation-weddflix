@@ -1,0 +1,23 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+    <title>Debug Test - Wedflix</title>
+</head>
+<body>
+    <h1>Debug Test</h1>
+    <button onclick="testOpenInvitation()">Test openInvitation</button>
+    <div id="result"></div>
+
+    <script type="module">
+        function testFunc() {
+            alert('Module function works!');
+        }
+        
+        // Make it global
+        window.testOpenInvitation = function() {
+            document.getElementById('result').innerHTML = 'Function accessible!';
+            alert('openInvitation is accessible!');
+        };
+    </script>
+</body>
+</html>
