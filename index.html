@@ -217,6 +217,18 @@
         /* Smooth scroll behavior */
         html {
             scroll-behavior: smooth;
+            scroll-padding-top: 70px; /* Offset untuk navbar fixed */
+        }
+        
+        /* Improve scroll smoothness on all browsers */
+        * {
+            scroll-behavior: smooth;
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
         }
         
         /* Auto-scroll indicator */
@@ -1159,7 +1171,10 @@
                 modal.classList.add('hidden');
                 // Start auto-scroll after invitation is opened
                 autoScrollEnabled = true;
-                startAutoScroll();
+                // Delay start to let user see the first section
+                setTimeout(() => {
+                    startAutoScroll();
+                }, 2000);
             }, 700);
         }
 
@@ -1448,42 +1463,54 @@
             });
         }
 
-        // Auto-Scroll Function - Automatically starts when invitation is opened
+        // Auto-Scroll Function - Continuous smooth scroll like watching a movie
+        let autoScrollAnimationFrame = null;
+        let scrollSpeed = 0.5; // Pixels per frame (adjust for speed: 0.3 = slower, 1.0 = faster)
+        
         function startAutoScroll() {
-            if (autoScrollInterval) return;
+            if (autoScrollAnimationFrame) return;
             
-            const sections = ['hero', 'countdown', 'cast', 'event', 'episodes', 'gallery', 'gift', 'rsvp'];
-            let currentIndex = 0;
-            
-            autoScrollInterval = setInterval(() => {
+            function continuousScroll() {
                 // Pause if user is scrolling
-                if (userScrolling) return;
-                
-                currentIndex = (currentIndex + 1) % sections.length;
-                const targetSection = document.getElementById(sections[currentIndex]);
-                
-                if (targetSection) {
-                    targetSection.scrollIntoView({ 
-                        behavior: 'smooth', 
-                        block: 'start' 
-                    });
+                if (userScrolling) {
+                    autoScrollAnimationFrame = requestAnimationFrame(continuousScroll);
+                    return;
                 }
                 
-                // Loop back to top after reaching end
-                if (currentIndex === 0) {
+                // Get current scroll position
+                const currentScroll = window.pageYOffset || document.documentElement.scrollTop;
+                const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+                
+                // If reached bottom, loop back to top smoothly
+                if (currentScroll >= maxScroll - 10) {
                     setTimeout(() => {
                         if (!userScrolling) {
                             window.scrollTo({ top: 0, behavior: 'smooth' });
+                            setTimeout(() => {
+                                autoScrollAnimationFrame = requestAnimationFrame(continuousScroll);
+                            }, 2000);
+                        } else {
+                            autoScrollAnimationFrame = requestAnimationFrame(continuousScroll);
                         }
-                    }, 8000);
+                    }, 3000);
+                    return;
                 }
-            }, 8000); // Scroll every 8 seconds
+                
+                // Continuous smooth scroll down
+                window.scrollBy(0, scrollSpeed);
+                
+                // Continue the animation loop
+                autoScrollAnimationFrame = requestAnimationFrame(continuousScroll);
+            }
+            
+            // Start the continuous scroll
+            autoScrollAnimationFrame = requestAnimationFrame(continuousScroll);
         }
 
         function stopAutoScroll() {
-            if (autoScrollInterval) {
-                clearInterval(autoScrollInterval);
-                autoScrollInterval = null;
+            if (autoScrollAnimationFrame) {
+                cancelAnimationFrame(autoScrollAnimationFrame);
+                autoScrollAnimationFrame = null;
             }
         }
 
@@ -1495,18 +1522,34 @@
         }
 
         // Detect User Scrolling - with auto-resume
+        let lastScrollPosition = 0;
+        let lastScrollTime = Date.now();
+        
         function handleUserScroll() {
-            userScrolling = true;
+            const currentScrollPosition = window.pageYOffset || document.documentElement.scrollTop;
+            const currentTime = Date.now();
             
-            // Clear existing timeout
-            if (scrollTimeout) {
-                clearTimeout(scrollTimeout);
+            // Detect if user is manually scrolling (not auto-scroll)
+            const scrollDelta = Math.abs(currentScrollPosition - lastScrollPosition);
+            const timeDelta = currentTime - lastScrollTime;
+            
+            // If scroll is faster than auto-scroll speed, it's user scrolling
+            if (scrollDelta > 5 && timeDelta < 100) {
+                userScrolling = true;
+                
+                // Clear existing timeout
+                if (scrollTimeout) {
+                    clearTimeout(scrollTimeout);
+                }
+                
+                // Auto-scroll will resume after 5 seconds of inactivity
+                scrollTimeout = setTimeout(() => {
+                    userScrolling = false;
+                }, 5000);
             }
             
-            // Auto-scroll will resume after 5 seconds of inactivity
-            scrollTimeout = setTimeout(() => {
-                userScrolling = false;
-            }, 5000);
+            lastScrollPosition = currentScrollPosition;
+            lastScrollTime = currentTime;
             
             updateScrollProgress();
         }
@@ -1535,23 +1578,32 @@
         window.addEventListener('scroll', handleUserScroll, { passive: true });
 
         // Pause auto-scroll when user interacts - then auto-resume after 5 seconds
+        let userInteractionTimeout;
+        
         document.addEventListener('mousedown', () => {
             userScrolling = true;
-            if (scrollTimeout) clearTimeout(scrollTimeout);
-            scrollTimeout = setTimeout(() => { userScrolling = false; }, 5000);
+            if (userInteractionTimeout) clearTimeout(userInteractionTimeout);
+            userInteractionTimeout = setTimeout(() => { 
+                userScrolling = false; 
+            }, 5000);
         });
 
         document.addEventListener('touchstart', () => {
             userScrolling = true;
-            if (scrollTimeout) clearTimeout(scrollTimeout);
-            scrollTimeout = setTimeout(() => { userScrolling = false; }, 5000);
+            if (userInteractionTimeout) clearTimeout(userInteractionTimeout);
+            userInteractionTimeout = setTimeout(() => { 
+                userScrolling = false; 
+            }, 5000);
         }, { passive: true });
 
-        // Also detect wheel events (mouse scroll)
-        document.addEventListener('wheel', () => {
+        // Detect wheel events (mouse scroll)
+        document.addEventListener('wheel', (e) => {
             userScrolling = true;
-            if (scrollTimeout) clearTimeout(scrollTimeout);
-            scrollTimeout = setTimeout(() => { userScrolling = false; }, 5000);
+            
+            if (userInteractionTimeout) clearTimeout(userInteractionTimeout);
+            userInteractionTimeout = setTimeout(() => { 
+                userScrolling = false; 
+            }, 5000);
         }, { passive: true });
 
         // Smooth scroll for navigation links
@@ -1560,11 +1612,18 @@
                 e.preventDefault();
                 const target = document.querySelector(this.getAttribute('href'));
                 if (target) {
-                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    const targetPosition = target.offsetTop - 70;
+                    window.scrollTo({ 
+                        top: targetPosition, 
+                        behavior: 'smooth' 
+                    });
+                    
                     // Pause auto-scroll when clicking navigation
                     userScrolling = true;
-                    if (scrollTimeout) clearTimeout(scrollTimeout);
-                    scrollTimeout = setTimeout(() => { userScrolling = false; }, 5000);
+                    if (userInteractionTimeout) clearTimeout(userInteractionTimeout);
+                    userInteractionTimeout = setTimeout(() => { 
+                        userScrolling = false; 
+                    }, 5000);
                 }
             });
         });
