@@ -852,9 +852,9 @@
 
         // Guest Name Query Param Parsing & Initial setup
         window.addEventListener('DOMContentLoaded', () => {
-            // Update dynamic image sources for non-lazy loaded images
+            // Update dynamic image sources for all images (including modal welcome)
             document.querySelectorAll('img[src^="images/"]').forEach(img => {
-                const filename = img.src.split('/').pop();
+                const filename = img.getAttribute('src').replace('images/', '');
                 img.src = getImagePath(filename);
             });
             

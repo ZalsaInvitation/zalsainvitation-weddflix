@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Link Generator - Wedflix Invitation</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        netflix: {
+                            red: '#E50914',
+                            darkRed: '#B81D24',
+                            black: '#141414',
+                            dark: '#0f0f0f',
+                            card: '#181818',
+                            gray: '#808080',
+                            lightGray: '#e5e5e5'
+                        }
+                    },
+                    fontFamily: {
+                        bebas: ['"Bebas Neue"', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #141414;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #E50914;
+        }
+        .text-glow {
+            text-shadow: 0 2px 12px rgba(229, 9, 20, 0.7);
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-netflix-black text-white font-sans antialiased selection:bg-netflix-red selection:text-white min-h-screen">
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-netflix-red text-white px-5 py-3 rounded-full shadow-2xl flex items-center gap-2 transform -translate-y-24 opacity-0 transition-all duration-300 pointer-events-none text-xs font-bold border border-red-400/30">
+        <i class="fa-solid fa-circle-check text-base"></i>
+        <span id="toast-message">Link berhasil disalin!</span>
+    </div>
+
+    <!-- HEADER -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-gradient-to-b from-black/95 via-black/70 to-transparent backdrop-blur-xs px-4 sm:px-8 py-3 flex items-center justify-between border-b border-neutral-800/50">
+        <div class="flex items-center gap-1.5">
+            <span class="font-bebas text-3xl sm:text-4xl text-netflix-red tracking-wider font-extrabold text-glow">WEDFLIX</span>
+            <span class="text-[9px] bg-netflix-red/30 text-netflix-red border border-netflix-red/50 px-1.5 py-0.2 rounded font-bold uppercase tracking-wider">Link Generator</span>
+        </div>
+        <a href="index.html" class="text-xs text-gray-300 hover:text-white transition flex items-center gap-2 bg-neutral-900/90 border border-neutral-700 hover:border-netflix-red px-3 py-2 rounded">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Kembali ke Undangan</span>
+        </a>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="pt-24 pb-12 px-4 min-h-screen">
+        <div class="max-w-4xl mx-auto">
+            
+            <!-- HEADER SECTION -->
+            <div class="text-center mb-8 space-y-3">
+                <div class="flex items-center justify-center gap-2 mb-2">
+                    <div class="w-10 h-10 bg-netflix-red/20 border border-netflix-red/50 rounded-full flex items-center justify-center">
+                        <i class="fa-solid fa-link text-netflix-red text-lg"></i>
+                    </div>
+                </div>
+                <h1 class="text-4xl sm:text-5xl font-bebas tracking-wide text-white">LINK GENERATOR</h1>
+                <p class="text-gray-400 text-sm max-w-xl mx-auto leading-relaxed">
+                    Generate link undangan personal untuk setiap tamu. Link akan otomatis mengisi nama tamu di halaman undangan.
+                </p>
+            </div>
+
+            <!-- FORM GENERATOR -->
+            <div class="bg-netflix-card border border-neutral-800 rounded-xl p-6 sm:p-8 shadow-2xl mb-6">
+                <div class="space-y-5">
+                    <!-- Base URL Info -->
+                    <div class="bg-neutral-900/50 border border-neutral-700/50 rounded-lg p-4">
+                        <label class="text-xs text-gray-400 mb-1 block font-semibold">
+                            <i class="fa-solid fa-globe text-netflix-red mr-1"></i> Base URL Undangan:
+                        </label>
+                        <input 
+                            type="text" 
+                            id="base-url" 
+                            value="https://yoursite.web.app/index.html"
+                            class="w-full bg-neutral-800 text-white text-sm px-4 py-2.5 rounded border border-neutral-700 focus:border-netflix-red focus:outline-none transition"
+                            placeholder="https://yoursite.web.app/index.html"
+                        >
+                        <p class="text-[11px] text-gray-500 mt-2">
+                            <i class="fa-solid fa-circle-info text-netflix-red mr-1"></i> 
+                            Ganti dengan URL undangan Anda setelah deploy ke Firebase Hosting
+                        </p>
+                    </div>
+
+                    <!-- Guest Name Input -->
+                    <div>
+                        <label class="text-sm text-gray-300 mb-2 block font-semibold">
+                            <i class="fa-solid fa-user text-netflix-red mr-1"></i> Nama Tamu Undangan:
+                        </label>
+                        <input 
+                            type="text" 
+                            id="guest-name" 
+                            class="w-full bg-neutral-900 text-white text-base px-4 py-3 rounded-lg border border-neutral-700 focus:border-netflix-red focus:outline-none transition placeholder:text-gray-600"
+                            placeholder="Contoh: Bapak Ahmad & Keluarga"
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <!-- Generate Button -->
+                    <button 
+                        onclick="generateLink()" 
+                        class="w-full bg-netflix-red hover:bg-netflix-darkRed text-white font-bold py-3.5 rounded-lg transition transform active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-netflix-red/40 text-sm tracking-wide"
+                    >
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>GENERATE LINK UNDANGAN</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- RESULT SECTION -->
+            <div id="result-section" class="hidden animate-fadeIn">
+                <!-- Generated Link -->
+                <div class="bg-netflix-card border border-neutral-800 rounded-xl p-6 sm:p-8 shadow-2xl mb-4">
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2 mb-3">
+                            <i class="fa-solid fa-check-circle text-green-400 text-xl"></i>
+                            <h3 class="text-xl font-bebas tracking-wide text-white">LINK BERHASIL DI-GENERATE</h3>
+                        </div>
+                        
+                        <!-- Guest Name Display -->
+                        <div class="bg-neutral-900/50 border border-neutral-700/50 rounded-lg p-3">
+                            <p class="text-xs text-gray-400 mb-1">Nama Tamu:</p>
+                            <p id="display-guest-name" class="text-base font-bold text-white">-</p>
+                        </div>
+
+                        <!-- Generated URL -->
+                        <div>
+                            <label class="text-xs text-gray-400 mb-2 block font-semibold">Link Undangan Personal:</label>
+                            <div class="flex gap-2">
+                                <input 
+                                    type="text" 
+                                    id="generated-link" 
+                                    readonly 
+                                    class="flex-1 bg-neutral-900 text-white text-sm px-4 py-3 rounded-lg border border-neutral-700 focus:border-netflix-red focus:outline-none select-all"
+                                    value=""
+                                >
+                                <button 
+                                    onclick="copyLink()" 
+                                    class="bg-neutral-800 hover:bg-neutral-700 text-white px-5 py-3 rounded-lg border border-neutral-700 hover:border-netflix-red transition flex items-center gap-2 text-sm font-semibold"
+                                >
+                                    <i class="fa-solid fa-copy"></i>
+                                    <span class="hidden sm:inline">Salin</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- WhatsApp Share -->
+                        <div>
+                            <label class="text-xs text-gray-400 mb-2 block font-semibold">Pesan WhatsApp (Template):</label>
+                            <div class="bg-neutral-900 rounded-lg border border-neutral-700 p-4">
+                                <p id="whatsapp-message" class="text-sm text-gray-300 leading-relaxed mb-3"></p>
+                                <button 
+                                    onclick="shareWhatsApp()" 
+                                    class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition transform active:scale-95 flex items-center justify-center gap-2 text-sm"
+                                >
+                                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                                    <span>KIRIM VIA WHATSAPP</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generate Another -->
+                <div class="text-center">
+                    <button 
+                        onclick="resetForm()" 
+                        class="bg-neutral-800 hover:bg-neutral-700 text-white px-6 py-2.5 rounded-lg border border-neutral-700 hover:border-netflix-red transition text-sm font-semibold"
+                    >
+                        <i class="fa-solid fa-plus mr-2"></i>
+                        Generate Link Baru
+                    </button>
+                </div>
+            </div>
+
+            <!-- BULK GENERATOR SECTION -->
+            <div class="mt-8 bg-netflix-card border border-neutral-800 rounded-xl p-6 sm:p-8 shadow-2xl">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fa-solid fa-layer-group text-netflix-red text-xl"></i>
+                    <h3 class="text-xl font-bebas tracking-wide text-white">BULK LINK GENERATOR</h3>
+                </div>
+                <p class="text-gray-400 text-sm mb-4 leading-relaxed">
+                    Generate banyak link sekaligus. Masukkan satu nama per baris.
+                </p>
+                
+                <div class="space-y-4">
+                    <textarea 
+                        id="bulk-names" 
+                        rows="6"
+                        class="w-full bg-neutral-900 text-white text-sm px-4 py-3 rounded-lg border border-neutral-700 focus:border-netflix-red focus:outline-none transition placeholder:text-gray-600 font-mono"
+                        placeholder="Bapak Ahmad & Keluarga&#10;Ibu Siti & Keluarga&#10;Drs. Bambang&#10;Dr. Maya Kartika&#10;..."
+                    ></textarea>
+                    
+                    <button 
+                        onclick="generateBulkLinks()" 
+                        class="w-full bg-netflix-red hover:bg-netflix-darkRed text-white font-bold py-3 rounded-lg transition transform active:scale-95 flex items-center justify-center gap-2 text-sm"
+                    >
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>GENERATE BULK LINKS</span>
+                    </button>
+                </div>
+
+                <!-- Bulk Results -->
+                <div id="bulk-results" class="hidden mt-6">
+                    <div class="bg-neutral-900/50 border border-neutral-700/50 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-sm font-bold text-white">
+                                <i class="fa-solid fa-check-double text-green-400 mr-2"></i>
+                                Hasil Generate (<span id="bulk-count">0</span> Link)
+                            </h4>
+                            <button 
+                                onclick="copyAllBulkLinks()" 
+                                class="bg-neutral-800 hover:bg-neutral-700 text-white px-3 py-1.5 rounded text-xs font-semibold border border-neutral-700 hover:border-netflix-red transition"
+                            >
+                                <i class="fa-solid fa-copy mr-1"></i> Salin Semua
+                            </button>
+                        </div>
+                        <div id="bulk-links-container" class="space-y-2 max-h-96 overflow-y-auto pr-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TIPS SECTION -->
+            <div class="mt-8 bg-gradient-to-br from-neutral-900 to-netflix-card border border-neutral-800 rounded-xl p-6 shadow-xl">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fa-solid fa-lightbulb text-yellow-400 text-xl"></i>
+                    <h3 class="text-lg font-bebas tracking-wide text-white">TIPS PENGGUNAAN</h3>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4 text-sm text-gray-300">
+                    <div class="flex gap-3">
+                        <i class="fa-solid fa-check text-netflix-red text-sm mt-0.5"></i>
+                        <div>
+                            <p class="font-semibold text-white mb-1">Personalisasi Nama</p>
+                            <p class="text-xs text-gray-400">Gunakan nama lengkap dengan gelar (Bpk/Ibu/Dr) agar lebih formal</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <i class="fa-solid fa-check text-netflix-red text-sm mt-0.5"></i>
+                        <div>
+                            <p class="font-semibold text-white mb-1">Link Tracking</p>
+                            <p class="text-xs text-gray-400">Simpan list link yang sudah dikirim untuk tracking siapa yang sudah diundang</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <i class="fa-solid fa-check text-netflix-red text-sm mt-0.5"></i>
+                        <div>
+                            <p class="font-semibold text-white mb-1">WhatsApp Template</p>
+                            <p class="text-xs text-gray-400">Edit template pesan WhatsApp sesuai kebutuhan sebelum mengirim</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <i class="fa-solid fa-check text-netflix-red text-sm mt-0.5"></i>
+                        <div>
+                            <p class="font-semibold text-white mb-1">Bulk Generator</p>
+                            <p class="text-xs text-gray-400">Gunakan fitur bulk untuk generate banyak link sekaligus dengan Excel/Google Sheets</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-neutral-800 py-6 text-center">
+        <p class="text-xs text-gray-500">
+            <span class="font-bebas text-netflix-red text-sm">WEDFLIX</span> Link Generator &copy; 2026 • 
+            <a href="index.html" class="hover:text-white transition">Adit & Maya Wedding</a>
+        </p>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // Configuration
+        const DEFAULT_BASE_URL = 'https://yoursite.web.app/index.html';
+        
+        // Auto-detect current domain if on production
+        window.addEventListener('DOMContentLoaded', () => {
+            const baseUrlInput = document.getElementById('base-url');
+            if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+                const currentUrl = `${window.location.protocol}//${window.location.host}/index.html`;
+                baseUrlInput.value = currentUrl;
+            }
+        });
+
+        // Show Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            toastMessage.innerText = message;
+            toast.classList.remove('-translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                toast.classList.add('-translate-y-24', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3000);
+        }
+
+        // Generate Single Link
+        function generateLink() {
+            const guestName = document.getElementById('guest-name').value.trim();
+            const baseUrl = document.getElementById('base-url').value.trim();
+
+            if (!guestName) {
+                showToast('⚠️ Mohon masukkan nama tamu!');
+                document.getElementById('guest-name').focus();
+                return;
+            }
+
+            if (!baseUrl) {
+                showToast('⚠️ Mohon masukkan base URL!');
+                document.getElementById('base-url').focus();
+                return;
+            }
+
+            // Generate link with query parameter
+            const encodedName = encodeURIComponent(guestName);
+            const generatedLink = `${baseUrl}?to=${encodedName}`;
+
+            // WhatsApp message template
+            const whatsappMsg = `Assalamu'alaikum Wr. Wb.
+
+Kepada Yth.
+*${guestName}*
+
+Tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami:
+
+*Aditya & Maya*
+📅 Sabtu, 12 Desember 2026
+📍 Grand Ballroom Hotel Mulia Jakarta
+
+Undangan digital:
+${generatedLink}
+
+Merupakan suatu kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.
+
+Terima kasih 🙏
+Wassalamu'alaikum Wr. Wb.`;
+
+            // Display results
+            document.getElementById('display-guest-name').innerText = guestName;
+            document.getElementById('generated-link').value = generatedLink;
+            document.getElementById('whatsapp-message').innerText = whatsappMsg;
+            
+            // Show result section
+            document.getElementById('result-section').classList.remove('hidden');
+            
+            // Scroll to result
+            document.getElementById('result-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+            showToast('✅ Link berhasil di-generate!');
+        }
+
+        // Copy Link to Clipboard
+        function copyLink() {
+            const linkInput = document.getElementById('generated-link');
+            linkInput.select();
+            linkInput.setSelectionRange(0, 99999); // For mobile
+            
+            navigator.clipboard.writeText(linkInput.value).then(() => {
+                showToast('✅ Link berhasil disalin!');
+            }).catch(err => {
+                showToast('⚠️ Gagal menyalin link');
+            });
+        }
+
+        // Share via WhatsApp
+        function shareWhatsApp() {
+            const message = document.getElementById('whatsapp-message').innerText;
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // Reset Form
+        function resetForm() {
+            document.getElementById('guest-name').value = '';
+            document.getElementById('result-section').classList.add('hidden');
+            document.getElementById('guest-name').focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Generate Bulk Links
+        function generateBulkLinks() {
+            const bulkText = document.getElementById('bulk-names').value.trim();
+            const baseUrl = document.getElementById('base-url').value.trim();
+
+            if (!bulkText) {
+                showToast('⚠️ Mohon masukkan daftar nama!');
+                document.getElementById('bulk-names').focus();
+                return;
+            }
+
+            if (!baseUrl) {
+                showToast('⚠️ Mohon masukkan base URL!');
+                document.getElementById('base-url').focus();
+                return;
+            }
+
+            // Split by line and filter empty lines
+            const names = bulkText.split('\n').filter(name => name.trim() !== '');
+            
+            if (names.length === 0) {
+                showToast('⚠️ Tidak ada nama yang valid!');
+                return;
+            }
+
+            // Generate links
+            const container = document.getElementById('bulk-links-container');
+            container.innerHTML = '';
+
+            names.forEach((name, index) => {
+                const trimmedName = name.trim();
+                const encodedName = encodeURIComponent(trimmedName);
+                const link = `${baseUrl}?to=${encodedName}`;
+
+                const linkItem = document.createElement('div');
+                linkItem.className = 'bg-neutral-800/50 border border-neutral-700/50 rounded-lg p-3 hover:border-netflix-red/50 transition';
+                linkItem.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <span class="text-xs text-gray-500 font-mono mt-1">${(index + 1).toString().padStart(2, '0')}</span>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-semibold text-white mb-1 truncate">${trimmedName}</p>
+                            <input 
+                                type="text" 
+                                value="${link}" 
+                                readonly 
+                                class="w-full bg-neutral-900 text-gray-400 text-xs px-2 py-1.5 rounded border border-neutral-700 select-all"
+                            >
+                        </div>
+                        <button 
+                            onclick="copyBulkLink(this, '${link.replace(/'/g, "\\'")}')" 
+                            class="bg-neutral-700 hover:bg-neutral-600 text-white px-2.5 py-1.5 rounded text-xs transition flex-shrink-0"
+                            title="Salin link"
+                        >
+                            <i class="fa-solid fa-copy"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(linkItem);
+            });
+
+            // Update count and show results
+            document.getElementById('bulk-count').innerText = names.length;
+            document.getElementById('bulk-results').classList.remove('hidden');
+            
+            showToast(`✅ ${names.length} link berhasil di-generate!`);
+            
+            // Scroll to results
+            document.getElementById('bulk-results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Copy Bulk Link
+        function copyBulkLink(button, link) {
+            navigator.clipboard.writeText(link).then(() => {
+                const originalHTML = button.innerHTML;
+                button.innerHTML = '<i class="fa-solid fa-check"></i>';
+                button.classList.add('bg-green-600');
+                setTimeout(() => {
+                    button.innerHTML = originalHTML;
+                    button.classList.remove('bg-green-600');
+                }, 1500);
+            }).catch(err => {
+                showToast('⚠️ Gagal menyalin link');
+            });
+        }
+
+        // Copy All Bulk Links
+        function copyAllBulkLinks() {
+            const container = document.getElementById('bulk-links-container');
+            const inputs = container.querySelectorAll('input[readonly]');
+            
+            let allLinks = '';
+            inputs.forEach((input, index) => {
+                const name = input.closest('.bg-neutral-800\\/50').querySelector('.text-white').innerText;
+                allLinks += `${index + 1}. ${name}\n${input.value}\n\n`;
+            });
+
+            navigator.clipboard.writeText(allLinks.trim()).then(() => {
+                showToast('✅ Semua link berhasil disalin!');
+            }).catch(err => {
+                showToast('⚠️ Gagal menyalin link');
+            });
+        }
+
+        // Enter key to generate
+        document.getElementById('guest-name').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                generateLink();
+            }
+        });
+    </script>
+</body>
+</html>
