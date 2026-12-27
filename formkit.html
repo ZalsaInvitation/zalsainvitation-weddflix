@@ -418,13 +418,35 @@
             document.getElementById('guest-name').focus();
         }
 
-        // Copy Link from Modal
+        // Copy Link from Modal (Copy full WhatsApp message)
         function copyModalLink() {
+            const guestName = document.getElementById('modal-guest-name').innerText;
             const link = document.getElementById('modal-link').innerText;
-            navigator.clipboard.writeText(link).then(() => {
-                alert('✅ Link berhasil disalin!');
+            
+            // Generate full WhatsApp message template
+            const message = `Assalamu'alaikum Wr. Wb.
+
+Kepada Yth.
+*${guestName}*
+
+Tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami:
+
+*Adit & Maya*
+📅 Sabtu, 12 Desember 2026
+📍 Grand Ballroom Hotel Mulia Jakarta
+
+Undangan digital:
+${link}
+
+Merupakan suatu kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.
+
+Terima kasih 🙏
+Wassalamu'alaikum Wr. Wb.`;
+
+            navigator.clipboard.writeText(message).then(() => {
+                alert('✅ Pesan lengkap berhasil disalin!\n\nAnda bisa langsung paste ke WhatsApp atau aplikasi lainnya.');
             }).catch(err => {
-                alert('⚠️ Gagal menyalin link');
+                alert('⚠️ Gagal menyalin pesan');
             });
         }
 
@@ -457,7 +479,7 @@ Wassalamu'alaikum Wr. Wb.`;
             window.open(whatsappUrl, '_blank');
         }
 
-        // Add Link to List
+        // Add Link to List (Compact version for mobile)
         function addLinkToList(guestName, link) {
             const container = document.getElementById('links-container');
             
@@ -472,20 +494,29 @@ Wassalamu'alaikum Wr. Wb.`;
             // Save to localStorage
             saveLinksTolocalStorage();
 
-            // Create link item
+            // Create link item (compact mobile-friendly)
             const linkItem = document.createElement('div');
             linkItem.className = 'bg-neutral-900/50 border border-neutral-700/50 rounded-lg p-3 hover:border-netflix-red/50 transition group';
             linkItem.innerHTML = `
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-semibold text-white truncate">${guestName}</p>
-                        <p class="text-xs text-gray-500 truncate mt-0.5">${link}</p>
+                        <p class="text-[10px] text-gray-500 mt-0.5">
+                            <i class="fa-regular fa-clock mr-1"></i>${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                        </p>
                     </div>
-                    <div class="flex items-center gap-1">
+                    <div class="flex items-center gap-1 flex-shrink-0">
                         <button 
-                            onclick="copyLink('${link.replace(/'/g, "\\'")}', this)" 
+                            onclick="shareWhatsAppFromList('${guestName.replace(/'/g, "\\'")}', '${link.replace(/'/g, "\\'")}', this)" 
+                            class="w-8 h-8 bg-green-600/20 hover:bg-green-600 text-green-400 hover:text-white rounded flex items-center justify-center transition text-xs border border-green-600/30 hover:border-green-600"
+                            title="Kirim via WhatsApp"
+                        >
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </button>
+                        <button 
+                            onclick="copyMessageFromList('${guestName.replace(/'/g, "\\'")}', '${link.replace(/'/g, "\\'")}', this)" 
                             class="w-8 h-8 bg-neutral-800 hover:bg-neutral-700 text-gray-400 hover:text-white rounded flex items-center justify-center transition text-xs"
-                            title="Copy link"
+                            title="Copy pesan lengkap"
                         >
                             <i class="fa-solid fa-copy"></i>
                         </button>
@@ -507,7 +538,67 @@ Wassalamu'alaikum Wr. Wb.`;
             updateLinkCount();
         }
 
-        // Copy Link
+        // Share via WhatsApp from List
+        function shareWhatsAppFromList(guestName, link, button) {
+            const message = `Assalamu'alaikum Wr. Wb.
+
+Kepada Yth.
+*${guestName}*
+
+Tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami:
+
+*Adit & Maya*
+📅 Sabtu, 12 Desember 2026
+📍 Grand Ballroom Hotel Mulia Jakarta
+
+Undangan digital:
+${link}
+
+Merupakan suatu kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.
+
+Terima kasih 🙏
+Wassalamu'alaikum Wr. Wb.`;
+
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // Copy Full Message from List
+        function copyMessageFromList(guestName, link, button) {
+            const message = `Assalamu'alaikum Wr. Wb.
+
+Kepada Yth.
+*${guestName}*
+
+Tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami:
+
+*Adit & Maya*
+📅 Sabtu, 12 Desember 2026
+📍 Grand Ballroom Hotel Mulia Jakarta
+
+Undangan digital:
+${link}
+
+Merupakan suatu kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.
+
+Terima kasih 🙏
+Wassalamu'alaikum Wr. Wb.`;
+
+            navigator.clipboard.writeText(message).then(() => {
+                const originalHTML = button.innerHTML;
+                button.innerHTML = '<i class="fa-solid fa-check"></i>';
+                button.classList.add('bg-green-600', 'text-white');
+                setTimeout(() => {
+                    button.innerHTML = originalHTML;
+                    button.classList.remove('bg-green-600', 'text-white');
+                }, 1500);
+            }).catch(err => {
+                alert('⚠️ Gagal menyalin pesan');
+            });
+        }
+
+        // Copy Link (Legacy - not used in new design)
         function copyLink(link, button) {
             navigator.clipboard.writeText(link).then(() => {
                 const originalHTML = button.innerHTML;
