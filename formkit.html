@@ -228,24 +228,6 @@
                     </div>
 
                     <div class="p-6 space-y-5">
-                        <!-- Base URL -->
-                        <div>
-                            <label class="text-sm text-gray-300 mb-2 block font-semibold">
-                                <i class="fa-solid fa-globe text-netflix-red mr-1"></i> Base URL
-                            </label>
-                            <input 
-                                type="text" 
-                                id="base-url" 
-                                value="https://yoursite.web.app/index.html"
-                                class="w-full bg-neutral-900 text-white text-sm px-4 py-2.5 rounded-lg border border-neutral-700 focus:border-netflix-red focus:outline-none transition"
-                                placeholder="https://yoursite.web.app/index.html"
-                            >
-                            <p class="text-[11px] text-gray-500 mt-1.5">
-                                <i class="fa-solid fa-circle-info mr-1"></i> 
-                                URL akan auto-detect saat production
-                            </p>
-                        </div>
-
                         <!-- Guest Name -->
                         <div>
                             <label class="text-sm text-gray-300 mb-2 block font-semibold">
@@ -258,6 +240,10 @@
                                 placeholder="Contoh: Bapak Ahmad & Keluarga"
                                 autocomplete="off"
                             >
+                            <p class="text-[11px] text-gray-500 mt-1.5">
+                                <i class="fa-solid fa-circle-info text-netflix-red mr-1"></i> 
+                                Link akan otomatis menggunakan domain website ini
+                            </p>
                         </div>
 
                         <!-- Generate Button -->
@@ -327,7 +313,7 @@
                 </div>
                 <div class="bg-gradient-to-br from-yellow-600/20 to-yellow-900/20 border border-yellow-600/30 rounded-lg p-4 text-center">
                     <p id="stat-ragu" class="text-3xl font-bebas text-yellow-400">0</p>
-                    <p class="text-xs text-gray-400 mt-1">Belum Pasti</p>
+                    <p class="text-xs text-gray-400 mt-1">Ragu-ragu</p>
                 </div>
                 <div class="bg-gradient-to-br from-red-600/20 to-red-900/20 border border-red-600/30 rounded-lg p-4 text-center">
                     <p id="stat-tidak" class="text-3xl font-bebas text-red-400">0</p>
@@ -369,14 +355,20 @@
         let generatedLinks = [];
         let currentGeneratedLink = '';
         let currentGuestName = '';
+        let baseUrl = '';
 
         // Auto-detect base URL on load
         window.addEventListener('DOMContentLoaded', () => {
-            const baseUrlInput = document.getElementById('base-url');
-            if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-                const currentUrl = `${window.location.protocol}//${window.location.host}/index.html`;
-                baseUrlInput.value = currentUrl;
+            // Auto-detect base URL
+            if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+                // Localhost - gunakan localhost URL
+                baseUrl = `${window.location.protocol}//${window.location.host}/index.html`;
+            } else {
+                // Production - gunakan domain production
+                baseUrl = `${window.location.protocol}//${window.location.host}/index.html`;
             }
+
+            console.log('Base URL detected:', baseUrl);
 
             // Load RSVP data from Firebase
             loadRSVPData();
@@ -388,17 +380,10 @@
         // Generate Link Function
         function generateLink() {
             const guestName = document.getElementById('guest-name').value.trim();
-            const baseUrl = document.getElementById('base-url').value.trim();
 
             if (!guestName) {
                 alert('⚠️ Mohon masukkan nama tamu!');
                 document.getElementById('guest-name').focus();
-                return;
-            }
-
-            if (!baseUrl) {
-                alert('⚠️ Mohon masukkan base URL!');
-                document.getElementById('base-url').focus();
                 return;
             }
 
@@ -632,27 +617,31 @@ Wassalamu'alaikum Wr. Wb.`;
                     hasData = true;
                     const data = childSnapshot.val();
                     
-                    // Count by status
-                    if (data.status === 'hadir') countHadir++;
-                    else if (data.status === 'ragu') countRagu++;
-                    else if (data.status === 'tidak') countTidak++;
+                    // Count by status (match dengan index.html format)
+                    if (data.status === 'Hadir') countHadir++;
+                    else if (data.status === 'Ragu-ragu') countRagu++;
+                    else if (data.status === 'Tidak Hadir') countTidak++;
 
                     // Create RSVP item
                     const rsvpItem = document.createElement('div');
                     rsvpItem.className = 'bg-neutral-900/50 border border-neutral-700/50 rounded-lg p-4 hover:border-neutral-700 transition';
                     
-                    let statusColor = 'gray';
-                    let statusText = 'Belum Pasti';
+                    let statusColor = 'yellow';
+                    let statusText = 'Ragu-ragu';
                     let statusIcon = 'fa-question';
                     
-                    if (data.status === 'hadir') {
+                    if (data.status === 'Hadir') {
                         statusColor = 'green';
                         statusText = 'Hadir';
                         statusIcon = 'fa-check';
-                    } else if (data.status === 'tidak') {
+                    } else if (data.status === 'Tidak Hadir') {
                         statusColor = 'red';
                         statusText = 'Tidak Hadir';
                         statusIcon = 'fa-xmark';
+                    } else if (data.status === 'Ragu-ragu') {
+                        statusColor = 'yellow';
+                        statusText = 'Ragu-ragu';
+                        statusIcon = 'fa-question';
                     }
 
                     rsvpItem.innerHTML = `
@@ -664,7 +653,7 @@ Wassalamu'alaikum Wr. Wb.`;
                                         <i class="fa-solid ${statusIcon} mr-1"></i>${statusText}
                                     </span>
                                 </div>
-                                ${data.guests ? `<p class="text-xs text-gray-400 mb-1"><i class="fa-solid fa-users mr-1"></i> ${data.guests} orang</p>` : ''}
+                                ${data.guestCount ? `<p class="text-xs text-gray-400 mb-1"><i class="fa-solid fa-users mr-1"></i> ${data.guestCount} orang</p>` : ''}
                                 ${data.message ? `
                                     <p class="text-xs text-gray-300 mt-2 p-2 bg-neutral-800/50 rounded border-l-2 border-netflix-red/50 italic">
                                         "${data.message}"
